@@ -1,0 +1,61 @@
+// Вулиця Комунальна by «Salve» and «Пузатий Шеф»: the gate with the chef's sign (after a 2026 photograph), the yard with the hall
+// and its terrace, forecourts, hedge, mixers before «Престиж», goods before the building shops. Houses: citytools/komunalna.py.
+import * as THREE from 'three';
+import {tint,merge} from './people.js?v=42c4f4de';
+const box=(w,h,d,x,y,z,c)=>tint(new THREE.BoxGeometry(w,h,d).translate(x,y,z),c),cyl=(a,b,h,x,y,z,c,s=12)=>tint(new THREE.CylinderGeometry(a,b,h,s).translate(x,y+h/2,z),c);
+const bar=(a,b,r,c)=>{const d=new THREE.Vector3(...b).sub(new THREE.Vector3(...a)),l=d.length();return tint(new THREE.CylinderGeometry(r,r,l,6).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())).translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),c);};
+export const PAVE=[[186.4,-1484,211.6,-1434],[183,-1434,247,-1424.8],[247,-1438.6,283,-1424.8],[283,-1434.6,340,-1424.8],[182.8,-1412.6,300,-1402],[300,-1412.6,335,-1404.4],[41,-1413.4,73,-1405.6],[21,-1413.4,37,-1406],[90,-1413,108,-1404.4],[-54,-1414,-27,-1408],[-78,-1441,-24,-1428.6],[112,-1412.6,151,-1386],[-229,-1414,-156,-1394],[-175.2,-1394,-156,-1350],[-200.2,-1394,-175.2,-1388],[-229,-1394,-220.5,-1361],[-210,-1372,-175.2,-1350]].map(([a,b,c,d])=>[Math.min(a,c),Math.min(b,d),Math.max(a,c),Math.max(b,d)]);
+export function createKomun(E,{cars}){
+  const L=[],y0=(x,z)=>E.groundAt(x,z)-.12,wall=(a,b,c,d,t)=>E.dynamicWalls.push([a,b,c,d,t]),STONE=0x77736d,IRON=0x2a2c2e,WOOD=0x4a3428;
+  { // ---------- the gate
+    const z=-1432.6,x0=186.2,x1=191.6,y=y0(189,z);for(const x of [x0,x1]){L.push(box(.62,3.1,.62,x,y+1.55,z,STONE),box(.74,.1,.74,x,y+3.15,z,0x5c5954));wall(x-.3,z-.3,x+.3,z+.3,y+3);wall(x+.3,z-.3,x-.3,z+.3,y+3);}
+    for(const o of [-.55,.55]){L.push(box(x1-x0+1.3,.24,.16,(x0+x1)/2-.1,y+4.06,z+o,WOOD));for(const x of [x0,x1])L.push(box(.12,.8,.12,x,y+3.55,z+o*.45,IRON));}
+    for(let k=0;k<17;k++)L.push(box(.09,.16,1.9,x0-.3+k*(x1-x0+.6)/16,y+4.24,z,WOOD));
+    L.push(box(.08,2.1,3.3,x0+.25,y+1.2,z-2,0x3a3d3f));for(let k=0;k<9;k++)L.push(bar([x0+.3,y+.2+k*.12,z-.5-k*.36],[x0+.3,y+1.2+k*.12,z-.5-k*.36-.5],.03,0x55595c)); // the leaf stands open
+    // the sign: chef's hat, frame with cut corners, white letters in front of a net
+    const c=document.createElement('canvas');c.width=1024;c.height=448;const g=c.getContext('2d');g.strokeStyle='rgba(40,42,44,.55)';g.lineWidth=2;for(let i=0;i<=1024;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,448);g.stroke();}for(let i=0;i<=448;i+=16){g.beginPath();g.moveTo(0,i);g.lineTo(1024,i);g.stroke();}
+    g.strokeStyle='#33363a';g.lineWidth=14;g.strokeRect(7,7,1010,434);g.strokeStyle='#fff';g.lineWidth=9;const a=70,b=150,w=884,h=230,r=34;g.beginPath();g.moveTo(420,b);g.lineTo(a+r,b);g.arc(a,b,r,0,Math.PI/2);g.lineTo(a,b+h-r);g.arc(a,b+h,r,-Math.PI/2,0);g.lineTo(a+w-r,b+h);g.arc(a+w,b+h,r,Math.PI,Math.PI*1.5);g.lineTo(a+w,b+r);g.arc(a+w,b,r,Math.PI/2,Math.PI);g.lineTo(604,b);g.stroke();
+    g.fillStyle='#fff';for(const [x,y,q] of [[482,92,34],[542,92,34],[512,70,40]]){g.beginPath();g.arc(x,y,q,0,7);g.fill();}g.fillRect(478,100,68,66);g.fillStyle='#3a3d40';g.fillRect(498,88,6,64);g.fillRect(520,88,6,64);g.fillRect(492,74,18,20);g.beginPath();g.ellipse(523,84,8,14,0,0,7);g.fill();
+    g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='600 128px "Arial Narrow",Arial,sans-serif';g.fillText('ПУЗАТИЙ ШЕФ',512,272,790);
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const m=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.84),new THREE.MeshStandardMaterial({map:t,alphaTest:.3,side:THREE.DoubleSide,roughness:.6,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.25}));m.position.set((x0+x1)/2,y+5.3,z+.4);m.castShadow=true;E.scene.add(m);
+    for(const s of [-1,1])L.push(bar([(x0+x1)/2+s*2,y+6.1,z+.36],[(x0+x1)/2+s*1.6,y+4.2,z-.6],.035,IRON));
+    // thuja wall along the drive, clipped box in front of the neighbour's house
+    for(let k=0;k<26;k++)E.forest.add(184.9+Math.sin(k*5)*.15,y0(184.9,-1436-k*1.45),-1436-k*1.45,3.6+Math.abs(Math.sin(k*3.3))*.7,.85,7);wall(184.9,-1435,184.9,-1473,y+4);
+    for(let k=0;k<13;k++)E.forest.add(165.6+k*1.5,y0(165.6+k*1.5,-1431.5),-1431.5,1.25,.8,10);wall(165,-1431.5,184.5,-1431.5,y+1.2);
+    // lamps of the yard, terrace floor of boards, string of bulbs
+    const bulbs=[];for(let k=0;k<5;k++){const Z=-1446-k*8.4,X=187.6,Y=y0(X,Z);L.push(cyl(.05,.07,3.1,X,Y,Z,IRON,8),box(.36,.12,.36,X,Y+3.15,Z,IRON));bulbs.push([X,Y+3.06,Z]);}
+    const Y=y0(207,-1465);L.push(box(8.2,.12,17,207.2,Y+.06,-1465.6,0x8a6242));for(let k=0;k<34;k++)L.push(box(8.2,.012,.03,207.2,Y+.125,-1474+k*.5,0x5c3f2a));for(const X of [203.3,211])for(const Z of [-1474,-1468.4,-1462.8,-1457.2]){L.push(box(.12,2.9,.12,X,Y+1.45,Z,WOOD));wall(X-.1,Z,X+.1,Z,Y+2);}
+    for(const X of [203.3,207.1,211])L.push(box(.1,.16,17,X,Y+2.95,-1465.6,WOOD));for(let k=0;k<4;k++)for(let j=0;j<9;j++)bulbs.push([203.6+j*.9,Y+2.7-Math.sin(j/8*Math.PI)*.22,-1473.8+k*5.6]);
+    const bm=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshStandardMaterial({color:0xfff2c8,emissive:0xffd680,emissiveIntensity:.9}),bulbs.length),M=new THREE.Matrix4();bulbs.forEach((p,i)=>bm.setMatrixAt(i,M.makeTranslation(...p)));bm.computeBoundingSphere();E.scene.add(bm);
+  }
+  // ---------- mixers and little tractors before «Престиж»
+  [0xd8542a,0x2f6da8,0xd9d8d0,0xc62f34].forEach((c,k)=>{const x=57.5+k*2.1,z=-1411,y=y0(x,z);L.push(tint(new THREE.CylinderGeometry(.28,.4,.45,14).rotateZ(.5).translate(x+.16,y+1.3,z),c),tint(new THREE.CylinderGeometry(.4,.22,.35,14).rotateZ(.5).translate(x-.03,y+.96,z),c),cyl(.17,.17,.08,x,y+.12,z+.34,0x1c1c1e),bar([x-.35,y,z-.3],[x,y+1,z],.03,c),bar([x-.35,y,z+.3],[x,y+1,z],.03,c),bar([x+.45,y,z],[x,y+.9,z],.03,c));});
+  for(let k=0;k<6;k++){const x=44.4+k*1.9,z=-1411.2,y=y0(x,z),c=[0xc62f34,0x3c6a3a,0xe07a2a,0x2f6da8][k%4];for(const s of [-1,1])L.push(tint(new THREE.CylinderGeometry(.27,.27,.13,14).rotateZ(Math.PI/2).translate(x+s*.3,y+.27,z),0x1c1c1e));L.push(box(.36,.4,.6,x,y+.6,z,c),box(.3,.24,.3,x,y+.85,z+.1,0x2a2c2e),bar([x-.16,y+.7,z+.25],[x-.3,y+1.05,z+1.15],.02,0x2a2c2e),bar([x+.16,y+.7,z+.25],[x+.3,y+1.05,z+1.15],.02,0x2a2c2e));}
+  wall(43.5,-1411.2,65,-1411.2,y0(54,-1411)+1.1);
+  // ---------- sheets and boards at the building shop, flower tubs at the florist, bales by the fireplaces
+  {const y=y0(297,-1407);for(const [x,c] of [[296.6,0x3a6a4c],[297.3,0x2456b8],[298,0xb5332c]])L.push(tint(new THREE.BoxGeometry(.6,1.5,.05).rotateX(-.25).translate(x,y+.75,-1406.2),c));for(let k=0;k<5;k++)L.push(tint(new THREE.BoxGeometry(.14,2.4,.05).rotateX(-.2).translate(288+k*.18,y+1.2,-1406.4),[0xc9a26a,0xb98a52][k%2]));}
+  for(let k=0;k<9;k++){const x=284+k*.62,z=-1433.6,y=y0(x,z);L.push(cyl(.2,.15,.32,x,y,z,0x5a5f62,10));for(let i=0;i<5;i++)L.push(tint(new THREE.SphereGeometry(.07,6,5).translate(x+Math.cos(i*1.26)*.1,y+.5+Math.sin(i*2.2+k)*.05,z+Math.sin(i*1.26)*.1),[0xd9345a,0xf4d35e,0xf6f2ea,0xb05ac8][(k+i)%4]),bar([x,y+.3,z],[x+Math.cos(i*1.26)*.1,y+.48,z+Math.sin(i*1.26)*.1],.008,0x4a7a3a));}
+  for(let k=0;k<4;k++){const x=329+k*1.6,z=-1428,y=y0(x,z);L.push(box(1.2,.14,1,x,y+.07,z,0xa8875a));for(let j=0;j<4;j++)L.push(box(1.1,.22,.9,x,y+.26+j*.23,z,[0xcfd3d4,0xb9bdbe][j%2]));}wall(328,-1428,335,-1428,y0(331,-1428)+1);
+  // Salve: brown gate pillars and tubs
+  for(const x of [196.6,199.2]){const y=y0(x,-1409);L.push(box(.5,2.1,.5,x,y+1.05,-1409,0x8d6452),box(.62,.1,.62,x,y+2.15,-1409,0x6a4636));wall(x-.25,-1409,x+.25,-1409,y+2);}
+  { // ---------- «Крила» and «Остап» (houses: citytools/novi.py): thujas, clipped box in dark tubs, geraniums, bent pipes by the road, the summer terrace
+    const DK=0x24282c,WH=0xf0efea,tub=(x,z,red)=>{const y=y0(x,z);L.push(box(.62,.55,.62,x,y+.28,z,DK),box(.5,.04,.5,x,y+.56,z,0x3a2c22));if(red)for(let i=0;i<16;i++){const a=i*2.4,q=.24*Math.sqrt(i/16);L.push(box(.13,.12,.13,x+Math.cos(a)*q,y+.66+(i%3)*.05,z+Math.sin(a)*q,i%3?0xc8242a:0x4a7a34));}else for(const [h,s] of [[.86,.34],[1.28,.24]])L.push(tint(new THREE.IcosahedronGeometry(s,2).translate(x,y+h,z),0x3f6a2e));wall(x-.31,z,x+.31,z,y+1);wall(x,z-.31,x,z+.31,y+1);};
+    for(const [x,z,k] of [[-177.6,-1390.4,0],[-181,-1390,1],[-184.4,-1389.8,0],[-186.4,-1392,1],[-190.4,-1391.7,1],[-193.2,-1389.2,0]])tub(x,z,k);
+    for(const [x,z,h] of [[-201.3,-1389.6,5.6],[-204.6,-1389.3,6.2],[-217.8,-1389,5.2],[-219.6,-1391,4.6]]){E.forest.add(x,y0(x,z),z,h,1.05,7);wall(x-.3,z,x+.3,z,y0(x,z)+3);}
+    for(let k=0;k<12;k++){const x=-226+k*5.4,z=-1413;if(x>-201&&x<-192)continue;const y=y0(x,z);for(const s of [-1.1,1.1])L.push(cyl(.035,.035,.6,x+s,y,z,WH,8));L.push(bar([x-1.1,y+.6,z],[x+1.1,y+.6,z],.035,k%2?WH:0xb8322a));wall(x-1.1,z,x+1.1,z,y+.7);}
+    // terrace: dark deck, white tables, black chairs, triangular shade sails and strings of bulbs
+    const X0=-173.4,X1=-162.6,Z0=-1389,Z1=-1375.5,Y=y0(-168,-1382);L.push(box(X1-X0,.12,Z1-Z0,(X0+X1)/2,Y+.06,(Z0+Z1)/2,0x5a4636));for(let k=0;k<27;k++)L.push(box(X1-X0,.01,.025,(X0+X1)/2,Y+.125,Z0+.25+k*.5,0x3c2e24));
+    const PP=[[X0+.2,Z0+.2],[X1-.2,Z0+.2],[X1-.2,Z1-.2],[X0+.2,Z1-.2],[(X0+X1)/2,Z0+.2],[(X0+X1)/2,Z1-.2]];PP.forEach(([x,z],i)=>{L.push(cyl(.06,.07,i%2?3.6:3.1,x,Y,z,DK,8));wall(x-.1,z,x+.1,z,Y+2);});
+    const sail=(a,b,c,col)=>{const g=new THREE.BufferGeometry(),m=[0,1,2].map(i=>(a[i]+b[i]+c[i])/3-(i===1?.35:0)),P=[];for(const [u,v] of [[a,b],[b,c],[c,a]])P.push(...u,...v,...m);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();L.push(tint(g,col));},T_=i=>[PP[i][0],Y+(i%2?3.55:3.05),PP[i][1]];
+    sail(T_(0),T_(4),T_(3),0xe9e2d0);sail(T_(4),T_(1),T_(2),0xd8ccb2);sail(T_(4),T_(5),T_(3),0xb8a98c);
+    for(let i=0;i<9;i++){const x=X0+2+(i%3)*3.4,z=Z0+2.4+Math.floor(i/3)*4.3;L.push(box(.95,.04,.95,x,Y+.86,z,WH),cyl(.04,.04,.72,x,Y+.12,z,DK,8),cyl(.26,.28,.03,x,Y+.12,z,DK,14),cyl(.05,.05,.12,x,Y+.88,z,0xc8a24a,8));wall(x-.45,z,x+.45,z,Y+1);for(const [a,b] of [[.78,0],[-.78,0],[0,.78],[0,-.78]]){L.push(box(.44,.05,.44,x+a,Y+.58,z+b,DK),box(a?.05:.42,.48,a?.42:.05,x+a*1.27,Y+.84,z+b*1.27,DK));for(const s of [-.17,.17])for(const q of [-.17,.17])L.push(box(.03,.45,.03,x+a+s,Y+.35,z+b+q,DK));}}
+    for(let k=0;k<6;k++)tub(X1+.1,Z0+1+k*2.3,k%2);
+    const B=[],M=new THREE.Matrix4();for(const [a,b] of [[0,4],[4,1],[1,2],[2,5],[5,3],[3,0],[4,5]])for(let j=0;j<=10;j++){const u=j/10,p=T_(a),q=T_(b);B.push([p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u-.12-Math.sin(u*Math.PI)*.3,p[2]+(q[2]-p[2])*u]);}
+    const bm=new THREE.InstancedMesh(new THREE.SphereGeometry(.055,7,5),new THREE.MeshStandardMaterial({color:0xfff2c8,emissive:0xffd680,emissiveIntensity:.9}),B.length);B.forEach((p,i)=>bm.setMatrixAt(i,M.makeTranslation(...p)));bm.computeBoundingSphere();E.scene.add(bm);
+    // tables of «Паприка» on its timber terrace
+    for(let i=0;i<4;i++){const x=-213.7+(i%2)*4.4,z=-1390.9+Math.floor(i/2)*2.6,y=y0(x,z)+.42;L.push(box(1.25,.05,.75,x,y+.74,z,0x8a5a34),box(.08,.72,.6,x-.45,y+.36,z,0x6a4326),box(.08,.72,.6,x+.45,y+.36,z,0x6a4326));for(const s of [-.62,.62])L.push(box(1.2,.05,.3,x,y+.44,z+s,0x9a6a40),box(.08,.42,.26,x-.45,y+.21,z+s,0x6a4326),box(.08,.42,.26,x+.45,y+.21,z+s,0x6a4326));}
+  }
+  const m=new THREE.Mesh(merge(L),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;E.scene.add(m);
+  const C=[0xc0392b,0xe8e6e0,0x1f2225,0x2f4a6a,0xb9bec0];[['saloon',202.8,-1411.2,0],['liftback',208.6,-1411.2,0],['liftback',229.6,-1411,0],['gle',242,-1411.2,0],['liftback',262,-1411,0],['saloon',270.4,-1411,0],['liftback',278,-1411,0],['gle',190,-1481.4,1.57],['liftback',196,-1481,3.14],['liftback',228,-1428.5,3.14],['saloon',236,-1428.5,3.14],['liftback',255,-1429.6,3.14],['saloon',292,-1429,3.14],['liftback',26,-1410,0],['bus',99,-1409.4,1.57],['saloon',-46,-1431.6,3.14],['liftback',-30,-1431.8,3.14],['saloon',-223.5,-1405.5,.1],['gle',-216,-1406,.05],['liftback',-208.6,-1405.8,.08],['liftback',-187.4,-1406.2,.04],['saloon',-180.4,-1406,.06],['gle',-173.2,-1405.8,0],['liftback',-166,-1406,.05],['liftback',-160.5,-1371,1.57]].forEach(([t,x,z,h],i)=>{if(!cars.list.some(v=>dist(v.x,v.z,x,z)<3))cars.add(t,x,z,h,new THREE.Color(C[i%5]),true);});
+}
+const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
